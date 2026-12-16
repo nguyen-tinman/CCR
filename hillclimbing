@@ -1,0 +1,143 @@
+Here is the transcript for *Hill climbing with Claude Code*:
+
+*   **0:00**: This is our store support assistant and
+*   **0:03**: this is its score on a eval 62%.
+*   **0:06**: We're going to ask Claude code to heal
+*   **0:09**: climb that score 74 83 91%.
+*   **0:14**: That's a big win until you read the
+*   **0:16**: reply to this question. The customer
+*   **0:18**: asked for their delivery date. Before it
+*   **0:21**: was in the first sentence. After our
+*   **0:24**: changes it's buried in the third
+*   **0:26**: paragraph. The eval score went up, but
+*   **0:29**: our assistant got worse. Let's look at
+*   **0:32**: why that happened and how to set up
+*   **0:33**: evals in hill climbing so you can be
+*   **0:36**: more confident in the score. Our example
+*   **0:39**: is a support assistant, but the same
+*   **0:41**: principles apply to anything you can
+*   **0:43**: measure like how fast a page loads. An
+*   **0:46**: eval is an automated test of how well
+*   **0:48**: something does on a set of inputs. In
+*   **0:51**: our case, the inputs are a sample of
+*   **0:53**: questions customers might ask. The
+*   **0:56**: assistant generates a reply to each one
+*   **0:58**: and a separate AI model grades each
+*   **1:00**: reply against the checklist we wrote.
+*   **1:03**: The score is the percentage of checks
+*   **1:05**: that passed across all replies. This
+*   **1:08**: eval is our proxy for production. The
+*   **1:11**: real thing is more complex and hard to
+*   **1:13**: measure. So we compress it into
+*   **1:15**: something we can work with. To raise the
+*   **1:18**: score, we use a loop called hill
+*   **1:19**: climbing. Each round, Claude reads the
+*   **1:22**: replies that failed a check, edits the
+*   **1:25**: assistance prompt, runs the eval again,
+*   **1:28**: and keeps the change if the score goes
+*   **1:30**: up. The idea is that production gets
+*   **1:33**: better, too. But hill climbing only
+*   **1:35**: measures the proxy, not the real thing.
+*   **1:38**: So, a change that's worse for customers
+*   **1:40**: can still look like a win. In our case,
+*   **1:43**: the eval mistook longer replies for
+*   **1:45**: better ones. That's the first of five
+*   **1:48**: common problems we'll fix. Along the
+*   **1:50**: way, we'll use a cloud code skill that
+*   **1:52**: helps you build evals and run hill
+*   **1:54**: climbing. It's made for apps that use
+*   **1:57**: the claw API, but you can ask Claude
+*   **1:59**: code to adapt it to your project. The
+*   **2:02**: first problem is that one of our checks
+*   **2:04**: is vague. It asks whether the reply is
+*   **2:07**: thorough and helpful. So, the grader has
+*   **2:10**: to decide what that means. The long
+*   **2:12**: reply looks more thorough, so it passes
+*   **2:15**: and the short one fails. To catch this,
+*   **2:17**: read some replies and look for grades
+*   **2:19**: you disagree with. We find a few, so we
+*   **2:22**: replace the vague check. The new one
+*   **2:25**: asks whether the reply leads with what
+*   **2:27**: the customer needs. Now, the short reply
+*   **2:30**: gets the better grade. The second
+*   **2:32**: problem is that our eval inputs are made
+*   **2:35**: up. We wrote them from our website's
+*   **2:37**: FAQ, so they only cover what we could
+*   **2:40**: think of, mostly the happy path. In
+*   **2:43**: production, customers run into edge
+*   **2:45**: cases like changing the address on an
+*   **2:47**: order that's already shipped. Nothing in
+*   **2:50**: our eval tests that, so the assistant
+*   **2:53**: can get it wrong and still score well.
+*   **2:56**: To fix this, use real inputs from
+*   **2:58**: production. With the skill, we can take
+*   **3:00**: the questions from past support chats,
+*   **3:02**: making sure to remove any personal
+*   **3:04**: details. Now, our eval covers more edge
+*   **3:07**: cases like the change of address. The
+*   **3:10**: third problem is noise. The assistant
+*   **3:13**: and the grader both use AI models, so
+*   **3:15**: the score varies slightly each run, even
+*   **3:18**: when nothing has changed. A change that
+*   **3:20**: didn't help could then be kept because
+*   **3:22**: it's called higher by chance. To measure
+*   **3:25**: that noise, run the same eval a few
+*   **3:28**: times and look at the gap between the
+*   **3:30**: lowest and the highest scores. On our
+*   **3:33**: new eval, the score is around 70% and
+*   **3:36**: the gap is about four points. From now
+*   **3:38**: on, we only keep a change if the score
+*   **3:40**: goes up by more than that. The fourth
+*   **3:43**: problem is overfitting. Hill climbing
+*   **3:46**: uses the same questions every round. So,
+*   **3:48**: some changes only help with those exact
+*   **3:51**: questions. Say the assistant keeps
+*   **3:53**: failing one about smashed mugs. Adding
+*   **3:56**: an example reply to the prompt raises
+*   **3:58**: the score but may not help in
+*   **4:00**: production. To catch overfitting, take
+*   **4:02**: randomly split your inputs into a train
+*   **4:05**: set and a test set. Let Claude read the
+*   **4:08**: train set only, but score each change on
+*   **4:11**: both. The test score shows whether a
+*   **4:13**: change carries over to the new inputs.
+*   **4:16**: So keep a change only if both scores go
+*   **4:18**: up by more than the noise. Let's try
+*   **4:21**: that for three rounds using the skill.
+*   **4:23**: One change adds example replies and only
+*   **4:26**: raises the string score, so it's undone.
+*   **4:28**: The other two raise both, so they're
+*   **4:30**: kept. And the test score goes from 70 to
+*   **4:33**: 85. The last problem is trade-offs. Now
+*   **4:37**: that our retirees are better, we want to
+*   **4:39**: heal climb again to lower the cost of
+*   **4:41**: generating them. But if cost is all we
+*   **4:44**: measure, any change that lowers it will
+*   **4:46**: be kept, even ones that make the replies
+*   **4:49**: worse. To prevent this, pick one goal
+*   **4:52**: per heel climb, but set a floor for
+*   **4:54**: everything else you care about. The
+*   **4:57**: floor is the worst result you accept.
+*   **5:00**: Our test score is 85 and a fourpoint
+*   **5:02**: drop could be noise. So our floor is 81.
+*   **5:06**: We run three more rounds and each change
+*   **5:09**: cuts the cost. First, we lower the
+*   **5:11**: assistance effort level. Then, we switch
+*   **5:14**: to a cheaper model. The score stays
+*   **5:16**: above 81, so we keep both. But lowering
+*   **5:19**: the effort again takes us below the
+*   **5:21**: floor. So, we undo that change. All
+*   **5:23**: right. Hopefully, that gives you an idea
+*   **5:25**: of how to get started with evals and
+*   **5:27**: heel climbing with floored code. To be
+*   **5:29**: more confident in the score, we replaced
+*   **5:32**: a vague check, used real inputs,
+*   **5:35**: measured the noise, split off a test
+*   **5:37**: set, and added a floor. With our proxy
+*   **5:40**: closer to the real thing, let's ask the
+*   **5:42**: delivery question again. The date is
+*   **5:44**: back in the first sentence. Like before,
+*   **5:47**: the eval score went up, but this time
+*   **5:49**: our assistant got better and the cost
+*   **5:51**: went down. To learn more, read the
+*   **5:53**: article linked below.
